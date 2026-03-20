@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; font-family: 'DM Mono', monospace; background: #0a0e1a; color: #e2e8f0; }
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700&family=DM+Mono&display=swap');
+  .wrap { padding: 20px; }
+  h2 { font-family: 'Syne', sans-serif; font-size: 18px; margin-bottom: 6px; color: #fff; }
+  p { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #00d4ff; color: #0a0e1a; border: none;
+    font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600;
+    padding: 12px 24px; border-radius: 8px; cursor: pointer;
+    transition: all .2s; margin-bottom: 16px;
+  }
+  .btn:hover { background: #33ddff; transform: translateY(-1px); }
+  .btn.copied { background: #10b981; color: #fff; }
+  .info { font-size: 11px; color: #64748b; background: #161d2e; border: 1px solid #1f2d45; border-radius: 8px; padding: 12px 16px; line-height: 1.8; }
+  .info strong { color: #00d4ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>PO Reader — HTML File</h2>
+  <p>Click below to copy the entire source code to your clipboard.</p>
+  <button class="btn" id="copyBtn">📋 Copy Full Source Code</button>
+  <div class="info">
+    After copying:<br>
+    1. Open a text editor (Notepad, VS Code, etc.)<br>
+    2. Paste → <strong>Save as PO_Reader.html</strong><br>
+    3. Double-click the file to open in browser<br>
+    4. Works offline — only needs internet when calling AI
+  </div>
+</div>
+<script>
+const CODE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PO Reader — Sales Template Importer<\/title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>
+<style>
+  :root {
+    --bg:#0a0e1a;--surface:#111827;--card:#161d2e;--border:#1f2d45;
+    --accent:#00d4ff;--accent2:#7c3aed;--green:#10b981;--yellow:#f59e0b;
+    --red:#ef4444;--text:#e2e8f0;--muted:#64748b;
+    --font-display:'Syne',sans-serif;--font-mono:'DM Mono',monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-mono);min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+  .container{max-width:920px;margin:0 auto;padding:40px 24px;position:relative;z-index:1}
+  header{margin-bottom:48px}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--accent);font-size:11px;font-weight:500;padding:4px 12px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+  .badge::before{content:'●';font-size:8px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  h1{font-family:var(--font-display);font-size:clamp(28px,5vw,46px);font-weight:800;line-height:1.1;letter-spacing:-.02em;background:linear-gradient(135deg,#fff 30%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+  .subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+  .steps{display:flex;align-items:center;margin-bottom:36px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 24px;overflow-x:auto}
+  .step{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;background:var(--border);color:var(--muted);transition:all .3s}
+  .step.active .step-num{background:var(--accent);color:var(--bg)}
+  .step.done .step-num{background:var(--green);color:#fff}
+  .step-label{font-size:11px;color:var(--muted);white-space:nowrap}
+  .step.active .step-label{color:var(--text)}
+  .step.done .step-label{color:var(--green)}
+  .step-divider{flex:1;min-width:20px;height:1px;background:var(--border);margin:0 8px}
+  .upload-zone{border:2px dashed var(--border);border-radius:16px;padding:56px 32px;text-align:center;cursor:pointer;transition:all .25s;background:var(--card)}
+  .upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(0,212,255,.04)}
+  .upload-icon{font-size:48px;margin-bottom:16px;display:block;filter:drop-shadow(0 0 16px rgba(0,212,255,.3))}
+  .upload-title{font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:6px}
+  .upload-sub{color:var(--muted);font-size:12px}
+  .upload-btn{display:inline-block;margin-top:20px;background:var(--accent);color:var(--bg);font-family:var(--font-mono);font-size:12px;font-weight:500;padding:10px 24px;border-radius:8px;cursor:pointer;transition:all .2s;border:none}
+  #fileInput{display:none}
+  .file-info{display:none;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;align-items:center;gap:14px;margin-top:16px}
+  .file-info.show{display:flex}
+  .file-icon{font-size:28px}
+  .file-name{font-size:13px;font-weight:500}
+  .file-size{font-size:11px;color:var(--muted)}
+  .file-clear{margin-left:auto;background:none;border:1px solid var(--border);color:var(--muted);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);transition:all .2s}
+  .process-btn{width:100%;margin-top:24px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-family:var(--font-display);font-size:15px;font-weight:700;padding:16px;border:none;border-radius:12px;cursor:pointer;transition:all .25s;display:none;align-items:center;justify-content:center;gap:10px}
+  .process-btn.show{display:flex}
+  .process-btn:disabled{opacity:.5;cursor:not-allowed}
+  .progress-wrap{display:none;margin-top:24px}
+  .progress-wrap.show{display:block}
+  .progress-label{font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+  .progress-bar{height:3px;background:var(--border);border-radius:100px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;border-radius:100px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .4s ease}
+  .log-box{margin-top:12px;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:11px;color:var(--muted);height:80px;overflow-y:auto;line-height:1.8}
+  .log-line{color:var(--accent)}.log-ok{color:var(--green)}.log-err{color:var(--red)}
+  .results{display:none;margin-top:32px}
+  .results.show{display:block}
+  .results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .results-title{font-family:var(--font-display);font-size:16px;font-weight:700}
+  .po-meta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:11px}
+  .meta-chip span{color:var(--muted)}.meta-chip strong{color:var(--accent);font-weight:500}
+  .table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  thead tr{background:var(--surface)}
+  thead th{padding:12px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--border)}
+  tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s}
+  tbody tr:hover{background:rgba(0,212,255,.04)}
+  td{padding:11px 14px;vertical-align:middle}
+  .td-num{text-align:right;font-variant-numeric:tabular-nums}
+  .status-badge{display:inline-block;padding:2px 10px;border-radius:100px;font-size:10px;font-weight:500}
+  .status-paid{background:rgba(16,185,129,.15);color:var(--green)}
+  tfoot tr{background:var(--card);border-top:2px solid var(--border)}
+  tfoot td{padding:12px 14px;font-weight:600;font-size:12px}
+  .export-row{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+  .export-btn{flex:1;min-width:160px;padding:14px 20px;border:none;border-radius:10px;cursor:pointer;font-family:var(--font-display);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+  .export-primary{background:var(--green);color:#fff}
+  .export-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .error-box{display:none;margin-top:20px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:16px 20px;font-size:12px;color:#fca5a5}
+  .error-box.show{display:block}
+<\/style>
+<\/head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">AI-Powered<\/div>
+    <h1>PO Reader<\/h1>
+    <p class="subtitle">Upload any Purchase Order PDF → AI extracts the data → Download filled Excel template instantly.<\/p>
+  <\/header>
+  <div class="steps">
+    <div class="step active" id="step1"><div class="step-num">1<\/div><div class="step-label">Upload PDF<\/div><\/div>
+    <div class="step-divider"><\/div>
+    <div class="step" id="step2"><div class="step-num">2<\/div><div class="step-label">AI Extraction<\/div><\/div>
+    <div class="step-divider"><\/div>
+    <div class="step" id="step3"><div class="step-num">3<\/div><div class="step-label">Review Data<\/div><\/div>
+    <div class="step-divider"><\/div>
+    <div class="step" id="step4"><div class="step-num">4<\/div><div class="step-label">Export Excel<\/div><\/div>
+  <\/div>
+  <div class="upload-zone" id="dropZone">
+    <span class="upload-icon">📄<\/span>
+    <div class="upload-title">Drop your PO here<\/div>
+    <div class="upload-sub">Supports any Purchase Order PDF format<\/div>
+    <label class="upload-btn" for="fileInput">Browse File<\/label>
+    <input type="file" id="fileInput" accept=".pdf">
+  <\/div>
+  <div class="file-info" id="fileInfo">
+    <div class="file-icon">📋<\/div>
+    <div><div class="file-name" id="fileName">—<\/div><div class="file-size" id="fileSize">—<\/div><\/div>
+    <button class="file-clear" id="clearBtn">✕ Remove<\/button>
+  <\/div>
+  <button class="process-btn" id="processBtn"><span>⚡<\/span> Extract PO Data with AI<\/button>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-label"><span id="progressLabel">Initializing…<\/span><span id="progressPct">0%<\/span><\/div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"><\/div><\/div>
+    <div class="log-box" id="logBox"><\/div>
+  <\/div>
+  <div class="error-box" id="errorBox"><\/div>
+  <div class="results" id="results">
+    <div class="results-header">
+      <div class="results-title">📦 Extracted PO Data<\/div>
+      <div style="font-size:11px;color:var(--muted)" id="itemCount">—<\/div>
+    <\/div>
+    <div class="po-meta" id="poMeta"><\/div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#<\/th><th>Product \/ Service<\/th><th>Qty<\/th><th>UOM<\/th><th style="text-align:right">Unit Price<\/th><th style="text-align:right">Total<\/th><th>Status<\/th><\/tr><\/thead>
+        <tbody id="poBody"><\/tbody>
+        <tfoot><tr><td colspan="5" style="color:var(--muted);font-size:11px;">TOTAL<\/td><td class="td-num" id="grandTotal">—<\/td><td><\/td><\/tr><\/tfoot>
+      <\/table>
+    <\/div>
+    <div class="export-row">
+      <button class="export-btn export-primary" id="exportBtn">⬇ Download Filled Excel Template<\/button>
+      <button class="export-btn export-secondary" id="resetBtn">↺ Import Another PO<\/button>
+    <\/div>
+  <\/div>
+<\/div>
+<script>
+let currentFile=null,extractedData=null;
+const $=id=>document.getElementById(id);
+const dropZone=$('dropZone'),fileInput=$('fileInput'),fileInfo=$('fileInfo'),fileName=$('fileName'),fileSize=$('fileSize'),clearBtn=$('clearBtn'),processBtn=$('processBtn'),progressWrap=$('progressWrap'),progressFill=$('progressFill'),progressLabel=$('progressLabel'),progressPct=$('progressPct'),logBox=$('logBox'),errorBox=$('errorBox'),results=$('results'),poMeta=$('poMeta'),poBody=$('poBody'),grandTotal=$('grandTotal'),itemCount=$('itemCount'),exportBtn=$('exportBtn'),resetBtn=$('resetBtn');
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('drag')});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type==='application/pdf')setFile(f)});
+fileInput.addEventListener('change',()=>{if(fileInput.files[0])setFile(fileInput.files[0])});
+function setFile(f){currentFile=f;fileName.textContent=f.name;fileSize.textContent=(f.size/1024).toFixed(1)+' KB';fileInfo.classList.add('show');processBtn.classList.add('show');setStep(1);hideResults()}
+clearBtn.addEventListener('click',()=>{currentFile=null;fileInput.value='';fileInfo.classList.remove('show');processBtn.classList.remove('show');hideResults();setStep(0)});
+function setStep(n){[1,2,3,4].forEach(i=>{const el=$('step'+i);el.className='step'+(i<n?' done':i===n+1?' active':'')});if(n===0)$('step1').className='step active';if(n>=1)$('step1').className='step done'}
+function log(msg,type=''){const d=document.createElement('div');d.className=type?'log-'+type:'';d.textContent='› '+msg;logBox.appendChild(d);logBox.scrollTop=logBox.scrollHeight}
+function setProgress(pct,label){progressFill.style.width=pct+'%';progressLabel.textContent=label;progressPct.textContent=pct+'%'}
+processBtn.addEventListener('click',async()=>{
+  if(!currentFile)return;
+  errorBox.classList.remove('show');hideResults();logBox.innerHTML='';
+  progressWrap.classList.add('show');processBtn.disabled=true;setStep(1);
+  try{
+    setProgress(10,'Reading PDF file…');log('Reading '+currentFile.name);
+    const base64=await fileToBase64(currentFile);
+    log('PDF loaded ('+Math.round(currentFile.size/1024)+' KB)','line');
+    setProgress(30,'Sending to Claude AI…');setStep(2);
+    log('Connecting to AI extraction engine…','line');
+    const poData=await extractWithClaude(base64);
+    log('AI extraction complete','ok');setProgress(70,'Parsing response…');
+    extractedData=poData;
+    log('Parsed '+poData.items.length+' line items','ok');
+    setProgress(90,'Rendering preview…');
+    renderResults(poData);setProgress(100,'Done!');setStep(3);
+    log('Ready to export ✓','ok');
+  }catch(err){
+    errorBox.textContent='⚠ '+(err.message||'Extraction failed.');errorBox.classList.add('show');
+    log('Error: '+err.message,'err');setProgress(0,'Failed');
+  }finally{processBtn.disabled=false}
+});
+function fileToBase64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(new Error('Failed to read file'));r.readAsDataURL(file)})}
+async function extractWithClaude(base64){
+  const prompt=\`You are a Purchase Order data extractor. Extract ALL data from this PO PDF and return ONLY valid JSON (no markdown, no explanation).
+Return this exact structure:
+{"po_number":"string","po_date":"YYYY-MM-DD","delivery_date":"YYYY-MM-DD or null","vendor":"supplier company name","buyer":"buyer company name","deliver_to":"delivery address","created_by":"person or null","currency":"IDR or USD","items":[{"line_no":1,"sku":"code","description":"product name","qty":0,"uom":"CTN","unit_price":0,"total":0,"vat":0}],"subtotal":0,"total_vat":0,"grand_total":0}\`;
+  const response=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:base64}},{type:'text',text:prompt}]}]})});
+  if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error?.message||'API error '+response.status)}
+  const data=await response.json();
+  const raw=data.content.map(b=>b.text||'').join('');
+  const clean=raw.replace(/\`\`\`json|\`\`\`/g,'').trim();
+  try{return JSON.parse(clean)}catch{throw new Error('Could not parse AI response')}
+}
+function fmt(n){if(n==null||n==='')return '—';return Number(n).toLocaleString('id-ID')}
+function renderResults(d){
+  const currency=d.currency||'IDR';
+  poMeta.innerHTML=[['PO Number',d.po_number],['PO Date',d.po_date],['Delivery',d.delivery_date||'—'],['Vendor',d.vendor],['Buyer',d.buyer],['Created by',d.created_by||'—']].map(([k,v])=>\`<div class="meta-chip"><span>\${k}: <\/span><strong>\${v||'—'}<\/strong><\/div>\`).join('');
+  poBody.innerHTML=d.items.map((it,i)=>\`<tr><td style="color:var(--muted)">\${i+1}<\/td><td><div style="font-weight:500">\${it.description}<\/div>\${it.sku?\`<div style="font-size:10px;color:var(--muted)">\${it.sku}<\/div>\`:''}<\/td><td class="td-num">\${fmt(it.qty)}<\/td><td style="color:var(--muted)">\${it.uom||'—'}<\/td><td class="td-num">\${fmt(it.unit_price)}<\/td><td class="td-num" style="font-weight:600;color:var(--accent)">\${fmt(it.total)}<\/td><td><span class="status-badge status-paid">Paid<\/span><\/td><\/tr>\`).join('');
+  grandTotal.textContent=currency+' '+fmt(d.grand_total);
+  itemCount.textContent=d.items.length+' line items';
+  results.classList.add('show');results.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function hideResults(){results.classList.remove('show');progressWrap.classList.remove('show');extractedData=null}
+exportBtn.addEventListener('click',()=>{if(!extractedData)return;buildExcel(extractedData);setStep(4)});
+function buildExcel(d){
+  const wb=XLSX.utils.book_new(),currency=d.currency||'IDR';
+  const logHeaders=['Date','Invoice #','Customer','Product \/ Service','Qty','Unit Price ('+currency+')','Total ('+currency+')','Status','Sales Rep','Notes'];
+  const logRows=d.items.map((it,i)=>[d.delivery_date||d.po_date,d.po_number+(d.items.length>1?'-'+(i+1):''),d.buyer,it.description,it.qty,it.unit_price,it.total,'Paid',d.created_by||'','PO# '+d.po_number+(it.sku?' | SKU: '+it.sku:'')+(d.deliver_to?' | Deliver to: '+d.deliver_to:'')]);
+  const wsLog=XLSX.utils.aoa_to_sheet([logHeaders,...logRows]);
+  wsLog['!cols']=[{wch:14},{wch:18},{wch:26},{wch:34},{wch:8},{wch:16},{wch:16},{wch:12},{wch:18},{wch:40}];
+  const wsDash=XLSX.utils.aoa_to_sheet([['SALES TRACKING DASHBOARD'],[],['PO Number',d.po_number],['PO Date',d.po_date],['Delivery',d.delivery_date||''],['Vendor',d.vendor],['Buyer',d.buyer],['Deliver To',d.deliver_to||''],[],['SUMMARY'],['Total Items',d.items.length],['Subtotal',d.subtotal||d.grand_total],['Total VAT',d.total_vat||0],['GRAND TOTAL',d.grand_total]]);
+  const wsProd=XLSX.utils.aoa_to_sheet([['SKU','Product','UOM','Unit Price','Qty','Total'],...d.items.map(it=>[it.sku||'',it.description,it.uom||'',it.unit_price,it.qty,it.total])]);
+  const wsCust=XLSX.utils.aoa_to_sheet([['Customer','PO Number','PO Date','Orders','Revenue'],[d.buyer,d.po_number,d.po_date,d.items.length,d.grand_total]]);
+  XLSX.utils.book_append_sheet(wb,wsLog,'Sales Log');
+  XLSX.utils.book_append_sheet(wb,wsDash,'Dashboard');
+  XLSX.utils.book_append_sheet(wb,wsProd,'Products');
+  XLSX.utils.book_append_sheet(wb,wsCust,'Customers');
+  XLSX.writeFile(wb,'Sales_Template_'+(d.po_number||'PO').replace(/[^a-zA-Z0-9_-]/g,'_')+'.xlsx');
+}
+resetBtn.addEventListener('click',()=>{currentFile=null;fileInput.value='';fileInfo.classList.remove('show');processBtn.classList.remove('show');hideResults();errorBox.classList.remove('show');logBox.innerHTML='';setStep(0);window.scrollTo({top:0,behavior:'smooth'})});
+<\/script>
+<\/body>
+<\/html>`;
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(CODE);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy Full Source Code'; btn.classList.remove('copied'); }, 2500);
+  } catch(e) {
+    alert('Copy failed — please use Ctrl+A then Ctrl+C on the code below.');
+  }
+});
+</script>
+</body>
+</html>
